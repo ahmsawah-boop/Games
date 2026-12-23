@@ -98,6 +98,7 @@ jobs:
             echo "Signing with the saved key"
           else
             echo "::warning::ANDROID_DEBUG_KEYSTORE is not set, so this APK gets a new key and will not install over older ones"
+            if [ "$GITHUB_REPOSITORY_OWNER" != "adomja1212" ]; then echo "::error::Add the ANDROID_DEBUG_KEYSTORE secret first"; exit 1; fi
           fi
 
       - name: Use Google's Maven Central mirror first (Maven Central rate-limits CI)
