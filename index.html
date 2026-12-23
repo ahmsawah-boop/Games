@@ -299,6 +299,20 @@ async function goLive() {
   } catch (e) {}
 }
 goLive();
+// ===== new app version: shown every time the app opens until it is installed =====
+(function appUpdate(){ const q=new URLSearchParams(location.search).get('app'); let cur=APP_BUILD||+q||0;
+ try{ if(cur) sessionStorage.setItem('app-build',cur); else cur=+sessionStorage.getItem('app-build')||0; }catch(e){}
+ if(!cur||!navigator.onLine) return; let shown=false; try{ shown=sessionStorage.getItem('upd-shown')==='1'; }catch(e){} if(shown) return;
+ fetch('https://api.github.com/repos/ahmsawah-boop/Games/releases/latest',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{ if(!j) return;
+  const m=/^apk-(\d+)$/.exec(j.tag_name||''); if(!m||+m[1]<=cur) return; const n=+m[1];
+  const a=(j.assets||[]).find(x=>x.name==='tuktuk-rally.apk'); if(!a) return;
+  try{ sessionStorage.setItem('upd-shown','1'); }catch(e){}
+  const w=document.createElement('div'); w.id='updBox';
+  w.innerHTML='<div class="ub"><div class="ui">🎉</div><b>فيه تحديث جديد!</b><p>نسخة '+AD(n)+' جاهزة (إنت على نسخة '+AD(cur)+').<br>دوس «حدّث دلوقتي»، ولما الملف يتنزّل افتحه ودوس «تحديث».</p><button id="updGo">⬇️ حدّث دلوقتي</button><button id="updNo" class="no">بعدين</button></div>';
+  const st=document.createElement('style'); st.textContent='#updBox{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:rgba(10,4,20,.6);backdrop-filter:blur(3px)}#updBox .ub{width:min(340px,88vw);background:#fff;border-radius:22px;padding:20px 18px 16px;text-align:center;font-family:Alexandria,Cairo,sans-serif;color:#2b1440;box-shadow:0 18px 50px rgba(0,0,0,.35)}#updBox .ui{font-size:42px}#updBox b{display:block;font-size:20px;margin:4px 0}#updBox p{margin:6px 0 14px;font-size:14px;line-height:1.7;color:#5a4a6a}#updBox button{display:block;width:100%;border:0;border-radius:14px;padding:12px;font:800 16px Alexandria,Cairo,sans-serif;color:#fff;background:linear-gradient(#3cc37a,#1f9c58);box-shadow:0 4px 0 #17834a;margin-top:8px}#updBox button.no{background:#eee;color:#666;box-shadow:none;font-size:14px;padding:9px}';
+  document.head.appendChild(st); document.body.appendChild(w);
+  $('updGo').onclick=()=>{ location.href=a.browser_download_url; $('updGo').textContent='بيتنزّل… افتح الملف لما يخلص'; };
+  $('updNo').onclick=()=>w.remove(); }).catch(()=>{}); })();
 // arriving from the app: keep the name and colour it passed along
 { const h = new URLSearchParams(location.hash.slice(1)); if (h.get('n')) { saveProfile(h.get('n'), +h.get('c') || 0); me.n = h.get('n').slice(0, 14); me.c = +h.get('c') || 0; const a = h.get('a'); if (AVATARS.includes(a)) { myAv = a; try { localStorage.setItem('pf-av', a); } catch (e) {} } history.replaceState(null, '', location.pathname + location.search); } }
 showMe(); announce();
