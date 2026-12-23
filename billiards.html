@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<script>/* the games moved: old site -> new site (the old app stays put until it updates) */(function(){var h=location.hostname;if(h!=='adomja1212.github.io')return;var q=location.search;try{if(/[?&]app=/.test(q))sessionStorage.setItem('inapp','1');}catch(e){}var app=window.Capacitor||/\bwv\b/.test(navigator.userAgent);try{app=app||sessionStorage.getItem('inapp');}catch(e){}if(app)return;location.replace('https://ahmsawah-boop.github.io/games/'+location.pathname.replace(/^\/Acc\/?/i,'')+q+location.hash);})();</script>
+<script>/* the games moved: old site -> new site (the old app stays put until it updates) */(function(){var h=location.hostname;if(h!=='adomja1212.github.io')return;var q=location.search;try{if(/[?&]app=/.test(q))sessionStorage.setItem('inapp','1');}catch(e){}var app=window.Capacitor||/\bwv\b/.test(navigator.userAgent);try{app=app||sessionStorage.getItem('inapp');}catch(e){}if(app)return;location.replace('https://ahmsawah-boop.github.io/Games/'+location.pathname.replace(/^\/Acc\/?/i,'')+q+location.hash);})();</script>
 <meta charset="utf-8">
 <script>
 // never show an old copy kept by the phone: if this page came from the cache, load it fresh once
@@ -695,7 +695,7 @@ function renderRoom(){ if($('roomOv').hidden) return; const ps=roomPeers().slice
  if(NET.host&&NET.autoGo&&!G&&ps.length>=2){ NET.autoGo=false; $('startG').onclick(); } }
 $('startG').onclick=()=>{ const ps=roomPeers().slice(0,2); if(ps.length<2) return; G=newGame(SET.mode,ps.map(p=>({peer:p.peer,name:String(p.presence.n).slice(0,14)})),SET.reds); onFresh(); onState(); pushPresence(); announce(); };
 $('leaveR').onclick=()=>{ NET.autoGo=false; leave(); };
-$('invite').onclick=async()=>{ const base=(location.protocol==='https:'&&location.hostname!=='localhost')?location.origin+location.pathname:'https://ahmsawah-boop.github.io/games/billiards.html'; const url=base+'?room='+NET.code; try{ await navigator.clipboard.writeText(url); $('invMsg').textContent='اتنسخ! ابعته لصاحبك: '+url; }catch(e){ $('invMsg').textContent=url; } };
+$('invite').onclick=async()=>{ const base=(location.protocol==='https:'&&location.hostname!=='localhost')?location.origin+location.pathname:'https://ahmsawah-boop.github.io/Games/billiards.html'; const url=base+'?room='+NET.code; try{ await navigator.clipboard.writeText(url); $('invMsg').textContent='اتنسخ! ابعته لصاحبك: '+url; }catch(e){ $('invMsg').textContent=url; } };
 function netTick(dt){ NET.lobT-=dt; if(NET.lobT<=0){ NET.lobT=1.5; announce(); renderLobby(); renderRoom(); if(G&&MODE==='net') hud(); }
  const R=NET.room; if(!R) return; NET.sendT-=dt; if(NET.sendT<=0){ NET.sendT=NET.host?0.2:0.4; pushPresence(); }
  NET.aim=null;

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<script>/* the games moved: old site -> new site (the old app stays put until it updates) */(function(){var h=location.hostname;if(h!=='adomja1212.github.io')return;var q=location.search;try{if(/[?&]app=/.test(q))sessionStorage.setItem('inapp','1');}catch(e){}var app=window.Capacitor||/\bwv\b/.test(navigator.userAgent);try{app=app||sessionStorage.getItem('inapp');}catch(e){}if(app)return;location.replace('https://ahmsawah-boop.github.io/games/'+location.pathname.replace(/^\/Acc\/?/i,'')+q+location.hash);})();</script>
+<script>/* the games moved: old site -> new site (the old app stays put until it updates) */(function(){var h=location.hostname;if(h!=='adomja1212.github.io')return;var q=location.search;try{if(/[?&]app=/.test(q))sessionStorage.setItem('inapp','1');}catch(e){}var app=window.Capacitor||/\bwv\b/.test(navigator.userAgent);try{app=app||sessionStorage.getItem('inapp');}catch(e){}if(app)return;location.replace('https://ahmsawah-boop.github.io/Games/'+location.pathname.replace(/^\/Acc\/?/i,'')+q+location.hash);})();</script>
 <meta charset="utf-8">
 <script>
 // never show an old copy kept by the phone: if this page came from the cache, load it fresh once
@@ -1955,7 +1955,7 @@ $('qual').onclick=e=>{ const b=e.target.closest('button[data-q]'); if(b) applyQu
 $('train').onclick=()=>{ initAudio(); NT=5; BOTAIM=[1.9,1,0.5][CFG.lvl|0]; startMatch(buildRoster([{me:true,team:SQ[Math.floor(rnd()*5)],o:MYOUT}]),true); };
 $('startM').onclick=()=>startOnline();
 $('leaveR').onclick=()=>leaveRoom();
-$('invite').onclick=async()=>{ const base=(location.protocol==='https:'&&location.hostname!=='localhost')?location.origin+location.pathname:'https://ahmsawah-boop.github.io/games/war.html'; const url=base+'?match='+NET.code; try{ await navigator.clipboard.writeText(url); $('invMsg').textContent='اتنسخ! ابعته لصحابك: '+url; }catch(e){ $('invMsg').textContent='ابعت الرابط ده لصحابك: '+url; } };
+$('invite').onclick=async()=>{ const base=(location.protocol==='https:'&&location.hostname!=='localhost')?location.origin+location.pathname:'https://ahmsawah-boop.github.io/Games/war.html'; const url=base+'?match='+NET.code; try{ await navigator.clipboard.writeText(url); $('invMsg').textContent='اتنسخ! ابعته لصحابك: '+url; }catch(e){ $('invMsg').textContent='ابعت الرابط ده لصحابك: '+url; } };
 $('again').onclick=()=>{ if(practice) $('train').onclick(); else if(NET.host){ backToRoom(); startOnline(); } };
 $('toRoom').onclick=()=>{ if(practice){ stopMusic(); clearFighters(); state='lobby'; showLobby(); } else { if(NET.host){ backToRoom(); } else backToRoom(); } };
 $('bSnd').onclick=()=>{ AU.on=!AU.on; $('bSnd').textContent=AU.on?'🔊':'🔇'; if(!AU.on) stopMusic(); if(AU.bgm){ if(AU.on&&SETS.music) AU.bgm.start(); else AU.bgm.stop(); } renderGameSet(); try{ localStorage.setItem('war-snd',AU.on?'1':'0'); }catch(e){} };

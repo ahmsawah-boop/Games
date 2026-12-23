@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<script>/* the games moved: old site -> new site (the old app stays put until it updates) */(function(){var h=location.hostname;if(h!=='adomja1212.github.io')return;var q=location.search;try{if(/[?&]app=/.test(q))sessionStorage.setItem('inapp','1');}catch(e){}var app=window.Capacitor||/\bwv\b/.test(navigator.userAgent);try{app=app||sessionStorage.getItem('inapp');}catch(e){}if(app)return;location.replace('https://ahmsawah-boop.github.io/games/'+location.pathname.replace(/^\/Acc\/?/i,'')+q+location.hash);})();</script>
+<script>/* the games moved: old site -> new site (the old app stays put until it updates) */(function(){var h=location.hostname;if(h!=='adomja1212.github.io')return;var q=location.search;try{if(/[?&]app=/.test(q))sessionStorage.setItem('inapp','1');}catch(e){}var app=window.Capacitor||/\bwv\b/.test(navigator.userAgent);try{app=app||sessionStorage.getItem('inapp');}catch(e){}if(app)return;location.replace('https://ahmsawah-boop.github.io/Games/'+location.pathname.replace(/^\/Acc\/?/i,'')+q+location.hash);})();</script>
 <meta charset="utf-8">
 <script>
 // never show an old copy kept by the phone: if this page came from the cache, load it fresh once
@@ -255,7 +255,7 @@ if (!window.STANDALONE) getLobby().then((L) => { if (!L) { $('onN').textContent 
 else { $('onN').textContent = ''; $('onBtn').querySelector('.w').hidden = true; }
 
 // ---- invite friends: the phone's share menu, or copy the link ----
-const SHARE_URL = 'https://ahmsawah-boop.github.io/games/';
+const SHARE_URL = 'https://ahmsawah-boop.github.io/Games/';
 $('shareBtn').onclick = async () => {
   const text = 'تعالى العب معايا «ألعاب جماعية» 🎮';
   try { if (navigator.share) { await navigator.share({ title: 'ألعاب جماعية', text, url: SHARE_URL }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
@@ -284,7 +284,7 @@ setTimeout(() => { const A = capApp(); if (A && /[?&]exit=1/.test(location.searc
 // ---- live updates: the app opens the newest version of the games straight from the web ----
 // The copy inside the app is used when there is no internet or the site can't be reached.
 const APP_BUILD=0; // the APK build number, filled in by the GitHub build (0 on the web)
-const LIVE = 'https://ahmsawah-boop.github.io/games/';
+const LIVE = 'https://ahmsawah-boop.github.io/Games/';
 if (APP_BUILD) $('ver').textContent = 'نسخة ' + AD(APP_BUILD) + ' · من غير نت';
 // opened by the app from the web: say so, so people can see they have the newest version
 { const q = new URLSearchParams(location.search).get('app'); if (q && !APP_BUILD) $('ver').textContent = 'نسخة ' + AD(q) + ' · محدّثة أونلاين ✓'; }
