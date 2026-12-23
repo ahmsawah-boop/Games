@@ -24,6 +24,12 @@ button{font-family:inherit;cursor:pointer}
 .back{background:none;border:0;color:#a0522d;text-decoration:underline;font:700 15px Cairo;min-height:44px}
 h1{font:400 54px/1 Lalezar,Cairo,sans-serif;margin:6px 0 4px;background:linear-gradient(90deg,#ff5e5e,#ffb02e,#3cc37a,#3a8dff,#b05cff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{margin:0 0 14px;opacity:.8}
+#phRow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#phRow button{border:0;border-radius:14px;padding:9px 16px;font:800 14px Alexandria,Cairo,sans-serif;color:#fff;background:linear-gradient(#ff8a50,#ff6a2c);box-shadow:0 4px 0 #d9541e}
+#phRow button.alt{background:#fff;color:#c2531c;box-shadow:0 4px 0 #f0d9bd;display:flex;align-items:center;gap:6px}
+#phRow button.alt img{width:26px;height:26px;border-radius:6px;object-fit:cover;background:#fff}
+#phRow button:active{transform:translateY(2px)}
+#phWait{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(255,241,224,.85);font:800 18px Alexandria,Cairo,sans-serif;color:#8a4a1c}
 .gtitle{margin:0;text-align:center;font:700 13px Alexandria,Cairo,sans-serif;color:#8a4a1c}
 #gal .grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:8px}
 #gal .gm-in{display:flex!important;flex-direction:column;height:auto!important;flex:1 1 auto}
@@ -73,6 +79,8 @@ h1{font:400 54px/1 Lalezar,Cairo,sans-serif;margin:6px 0 4px;background:linear-g
  <button class="back" id="toHub" hidden>رجوع</button>
  <div class="gm-in" style="width:min(1000px,100%)">
   <p class="gtitle">🎨 اختار رسمة ولوّنها، أو خد ورقة فاضية وارسم اللي نفسك فيه</p>
+  <div id="phRow"><button id="phNew">📷 صوّر أو اختار صورة وتتحول لرسمة</button><button class="alt" id="phOld" hidden><img alt="" id="phThumb">كمّل صورتك</button></div>
+  <input type="file" accept="image/*" id="phFile" hidden>
   <div class="grid" id="tiles"></div>
  </div>
  <div id="colSet" hidden><button class="round" id="bMus" aria-label="الموسيقى" style="width:auto;padding:0 16px;font:800 15px Alexandria,Cairo,sans-serif">🎵</button></div>
@@ -122,6 +130,53 @@ const svgURL=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
 function thumb(p){ try{ const d=localStorage.getItem('col-'+p.id); if(d) return d; }catch(e){} return svgURL(p.svg); }
 function renderGallery(){ $('tiles').innerHTML=[BLANK,...PICS].map(p=>`<button class="tile ${p===BLANK?'blank':''}" data-id="${p.id}"><img alt="" src="${thumb(p)}"><b>${p===BLANK?'✏️ ':''}${p.name}</b></button>`).join(''); }
 $('tiles').onclick=e=>{ const b=e.target.closest('.tile'); if(!b) return; openPic([BLANK,...PICS].find(p=>p.id===b.dataset.id)); };
+// ================= a real photo turned into line art =================
+const PHOTO={id:'photo',name:'صورتي',src:null,reg:null};
+function photoUI(){ let src=null; try{ src=localStorage.getItem('col-photo-src'); }catch(e){} PHOTO.src=src; try{ PHOTO.reg=localStorage.getItem('col-photo-reg'); }catch(e){} $('phOld').hidden=!src; if(src) $('phThumb').src=thumb(PHOTO); }
+async function loadPicture(file){ try{ return await createImageBitmap(file,{imageOrientation:'from-image'}); }catch(e){}
+ return await new Promise((res,rej)=>{ const u=URL.createObjectURL(file), im=new Image(); im.onload=()=>res(im); im.onerror=rej; im.src=u; }); }
+// photo -> grey with stretched contrast -> pencil lines (difference of two blurs) -> drop specks -> thicken a little
+function photoToLines(img,o){ o=o||{}; const M=700, c=document.createElement('canvas'); c.width=c.height=M; const g=c.getContext('2d',{willReadFrequently:true});
+ const w=img.width, h=img.height, k=Math.min(M/w,M/h), W=Math.round(w*k), H=Math.round(h*k), X0=(M-W)>>1, Y0=(M-H)>>1;
+ g.fillStyle='#fff'; g.fillRect(0,0,M,M); g.drawImage(img,X0,Y0,W,H);
+ const d=g.getImageData(0,0,M,M).data, n=M*M, gr=new Float32Array(n), hist=new Uint32Array(256);
+ for(let i=0;i<n;i++){ const v=d[i*4]*0.3+d[i*4+1]*0.59+d[i*4+2]*0.11; gr[i]=v; hist[v|0]++; }
+ let lo=0, hi=255, acc=0; while(lo<255&&(acc+=hist[lo])<n*0.02) lo++; acc=0; while(hi>0&&(acc+=hist[hi])<n*0.02) hi--; const sc=255/Math.max(30,hi-lo);
+ for(let i=0;i<n;i++) gr[i]=Math.min(255,Math.max(0,(gr[i]-lo)*sc));
+ const blur=(src,r)=>{ const a=Float32Array.from(src), b=new Float32Array(n);
+  for(let pass=0;pass<2;pass++){ for(let y=0;y<M;y++){ let s=0; for(let x=-r;x<=r;x++) s+=a[y*M+Math.min(M-1,Math.max(0,x))]; for(let x=0;x<M;x++){ b[y*M+x]=s/(2*r+1); s+=a[y*M+Math.min(M-1,x+r+1)]-a[y*M+Math.max(0,x-r)]; } }
+   for(let x=0;x<M;x++){ let s=0; for(let y=-r;y<=r;y++) s+=b[Math.min(M-1,Math.max(0,y))*M+x]; for(let y=0;y<M;y++){ a[y*M+x]=s/(2*r+1); s+=b[Math.min(M-1,y+r+1)*M+x]-b[Math.max(0,y-r)*M+x]; } } } return a; };
+ const g1=blur(gr,o.r1||1), g2=blur(gr,o.r2||4), df=new Float32Array(n), dh=new Uint32Array(256);
+ for(let y=0;y<M;y++) for(let x=0;x<M;x++){ const i=y*M+x; if(x<X0+10||x>=X0+W-10||y<Y0+10||y>=Y0+H-10) continue; const v=g2[i]-g1[i]; if(v>0){ df[i]=v; dh[Math.min(255,v*4)|0]++; } }
+ let t=255; acc=0; const want=W*H*(o.amt||0.1); while(t>0&&acc<want){ acc+=dh[t]; t--; } t=Math.max(t/4,o.min||2.5);
+ const e=new Uint8Array(n); for(let i=0;i<n;i++) e[i]=df[i]>t?1:0;
+ const seen=new Uint8Array(n), st=[], comp=[], MINC=o.speck||40;
+ for(let i=0;i<n;i++){ if(!e[i]||seen[i]) continue; st.length=0; comp.length=0; st.push(i); seen[i]=1;
+  while(st.length){ const j=st.pop(); comp.push(j); const x=j%M, y=(j/M)|0;
+   for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){ const X=x+dx, Y=y+dy; if(X<0||Y<0||X>=M||Y>=M) continue; const q=Y*M+X; if(e[q]&&!seen[q]){ seen[q]=1; st.push(q); } } }
+  if(comp.length<MINC) for(const j of comp) e[j]=0; }
+ // close small gaps (grow then shrink) so the bucket stays inside, then a frame round the picture
+ const grow=(src,R)=>{ const r=new Uint8Array(n); for(let y=0;y<M;y++) for(let x=0;x<M;x++){ let on=src[y*M+x]; for(let dy=-R;dy<=R&&!on;dy++) for(let dx=-R;dx<=R;dx++){ const X=x+dx, Y=y+dy; if(X>=0&&Y>=0&&X<M&&Y<M&&src[Y*M+X]){ on=1; break; } } r[y*M+x]=on; } return r; };
+ const shrink=(src,R)=>{ const r=new Uint8Array(n); for(let y=0;y<M;y++) for(let x=0;x<M;x++){ let on=src[y*M+x]; for(let dy=-R;dy<=R&&on;dy++) for(let dx=-R;dx<=R;dx++){ const X=x+dx, Y=y+dy; if(X>=0&&Y>=0&&X<M&&Y<M&&!src[Y*M+X]){ on=0; break; } } r[y*M+x]=on; } return r; };
+ const CL=o.close==null?2:o.close, fin=shrink(grow(e,CL),Math.max(0,CL-1));
+ for(let y=Y0;y<Y0+H;y++) for(let x=X0;x<X0+W;x++) if(x<X0+3||x>=X0+W-3||y<Y0+3||y>=Y0+H-3) fin[y*M+x]=1;
+ const out=g.createImageData(M,M), od=out.data;
+ for(let i=0;i<n;i++) if(fin[i]){ od[i*4]=od[i*4+1]=od[i*4+2]=43; od[i*4+3]=255; }
+ g.clearRect(0,0,M,M); g.putImageData(out,0,0); const lines=c.toDataURL('image/png');
+ // hidden borders: where the softened photo changes colour area, so a tap fills the face alone, the wall alone...
+ const ch=[0,1,2].map(q=>{ const a=new Float32Array(n), hh=new Uint32Array(256); for(let i=0;i<n;i++){ a[i]=d[i*4+q]; hh[d[i*4+q]]++; }
+  let l=0,u=255,s2=0; while(l<255&&(s2+=hh[l])<n*0.02) l++; s2=0; while(u>0&&(s2+=hh[u])<n*0.02) u--; const f=255/Math.max(30,u-l); for(let i=0;i<n;i++) a[i]=Math.min(255,Math.max(0,(a[i]-l)*f)); return blur(a,o.rb||5); });
+ const LV=o.lv||2, lab=new Uint16Array(n); for(let i=0;i<n;i++) lab[i]=Math.min(LV-1,(ch[0][i]*LV/256)|0)*LV*LV+Math.min(LV-1,(ch[1][i]*LV/256)|0)*LV+Math.min(LV-1,(ch[2][i]*LV/256)|0);
+ const rg=g.createImageData(M,M), rd=rg.data;
+ for(let y=Y0+2;y<Y0+H-2;y++) for(let x=X0+2;x<X0+W-2;x++){ const i=y*M+x; if(lab[i]!==lab[i+1]||lab[i]!==lab[i+M]){ rd[i*4+3]=255; } }
+ g.clearRect(0,0,M,M); g.putImageData(rg,0,0); return {lines, reg:c.toDataURL('image/png')}; }
+window.photoToLines=photoToLines;
+$('phNew').onclick=()=>{ $('phFile').value=''; $('phFile').click(); };
+$('phOld').onclick=()=>{ if(PHOTO.src) openPic(PHOTO); };
+$('phFile').onchange=async()=>{ const f=$('phFile').files[0]; if(!f) return; const w=document.createElement('div'); w.id='phWait'; w.textContent='بنحوّل الصورة لرسمة… ✏️'; document.body.appendChild(w);
+ try{ await new Promise(r=>setTimeout(r,30)); const img=await loadPicture(f); const r=photoToLines(img); PHOTO.src=r.lines; PHOTO.reg=r.reg;
+  try{ localStorage.removeItem('col-photo'); localStorage.setItem('col-photo-src',r.lines); localStorage.setItem('col-photo-reg',r.reg); }catch(e){} w.remove(); photoUI(); openPic(PHOTO); }
+ catch(e){ w.textContent='معرفناش نفتح الصورة دي 😕'; setTimeout(()=>w.remove(),1600); } };
 $('toHub').onclick=()=>{ location.href='index.html'; };
 // top bar, who's online and settings, like every game
 const PROFILE=myProfile(); let LOBBY=null;
@@ -134,7 +189,7 @@ getLobby().then(L=>{ LOBBY=L; if(L){ L.onPeers(()=>OP.render(),()=>{}); announce
 // ================= painting =================
 const N=1000, paint=$('paint'), lines=$('lines'), pg=paint.getContext('2d',{willReadFrequently:true}), lg=lines.getContext('2d',{willReadFrequently:true});
 paint.width=paint.height=lines.width=lines.height=N;
-let CUR=null, TOOL='fill', COLOR='#ff5e5e', SIZE=18, UNDO=[], wall=null;
+let CUR=null, TOOL='fill', COLOR='#ff5e5e', SIZE=18, UNDO=[], wall=null, blk=null;
 const COLORS=['#ff5e5e','#ff8a3d','#ffb02e','#ffe14d','#b8e04a','#3cc37a','#1fa37a','#4cc2e0','#3a8dff','#3557d6','#8a5cff','#d05cff','#ff7ab8','#ff4d8d','#c2185b','#8b5a2b','#c69c6d','#f5d6b8','#ffffff','#bdbdbd','#757575','#3b3b3b','#000000','rainbow'];
 $('pal').innerHTML=COLORS.map(c=>c==='rainbow'?`<button class="rb" data-c="rainbow" aria-label="ألوان عشوائية"></button>`:`<button style="--c:${c}" data-c="${c}" aria-label="${c}"></button>`).join('');
 function setColor(c){ COLOR=c; document.querySelectorAll('#pal button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c)); const shown=c==='rainbow'?'conic-gradient(#ff5e5e,#ffb02e,#3cc37a,#3a8dff,#b05cff,#ff5e5e)':c; $('cur').style.background=shown; document.querySelectorAll('.size i').forEach(i=>i.style.background=c==='rainbow'?'#ff5e5e':c); if(TOOL==='erase') setTool('fill'); }
@@ -149,28 +204,29 @@ function layout(){ const st=$('stage'); const s=Math.max(200,Math.min(st.clientW
 addEventListener('resize',()=>{ if(!$('draw').hidden) layout(); });
 async function openPic(p){ CUR=p; UNDO=[]; $('gal').hidden=true; OP.show(false); $('draw').hidden=false; $('title').textContent=p.name; layout(); initAudio();
  pg.fillStyle='#fff'; pg.fillRect(0,0,N,N); lg.clearRect(0,0,N,N);
- await new Promise(res=>{ const img=new Image(); img.onload=()=>{ lg.drawImage(img,0,0,N,N); res(); }; img.onerror=res; img.src=svgURL(p.svg); });
+ await new Promise(res=>{ const img=new Image(); img.onload=()=>{ lg.drawImage(img,0,0,N,N); res(); }; img.onerror=res; img.src=p.src||svgURL(p.svg); });
  // walls for the bucket: anything dark on the line layer
  const ld=lg.getImageData(0,0,N,N).data; wall=new Uint8Array(N*N); for(let i=0;i<N*N;i++) wall[i]=ld[i*4+3]>90?1:0;
+ blk=wall; if(p.reg){ await new Promise(res=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=c.height=N; const g=c.getContext('2d',{willReadFrequently:true}); g.drawImage(im,0,0,N,N); const rd=g.getImageData(0,0,N,N).data; blk=Uint8Array.from(wall); for(let i=0;i<N*N;i++) if(rd[i*4+3]>40) blk[i]=1; res(); }; im.onerror=res; im.src=p.reg; }); }
  try{ const saved=localStorage.getItem('col-'+p.id); if(saved){ await new Promise(res=>{ const im=new Image(); im.onload=()=>{ pg.drawImage(im,0,0,N,N); res(); }; im.onerror=res; im.src=saved; }); redrawLinesOnly(); } }catch(e){} }
 function redrawLinesOnly(){ /* the saved image includes the outlines; paint the outline pixels back to white underneath so only fills stay on the paint layer */ const d=pg.getImageData(0,0,N,N); for(let i=0;i<N*N;i++) if(wall[i]){ d.data[i*4]=255; d.data[i*4+1]=255; d.data[i*4+2]=255; } pg.putImageData(d,0,0); }
 function pushUndo(){ UNDO.push(pg.getImageData(0,0,N,N)); if(UNDO.length>12) UNDO.shift(); }
 $('bUndo').onclick=()=>{ const u=UNDO.pop(); if(u){ pg.putImageData(u,0,0); save(); pop(400,0.05); } };
 $('bClear').onclick=()=>{ pushUndo(); pg.fillStyle='#fff'; pg.fillRect(0,0,N,N); save(); };
-$('bBack').onclick=()=>{ save(); $('draw').hidden=true; $('gal').hidden=false; OP.show(true); renderGallery(); };
+$('bBack').onclick=()=>{ save(); $('draw').hidden=true; $('gal').hidden=false; OP.show(true); renderGallery(); photoUI(); };
 function composite(){ const c=document.createElement('canvas'); c.width=c.height=N; const g=c.getContext('2d'); g.drawImage(paint,0,0); g.drawImage(lines,0,0); return c; }
 let saveT=null; function save(){ clearTimeout(saveT); saveT=setTimeout(()=>{ try{ const s=document.createElement('canvas'); s.width=s.height=500; s.getContext('2d').drawImage(composite(),0,0,500,500); localStorage.setItem('col-'+CUR.id,s.toDataURL('image/jpeg',0.85)); }catch(e){} },300); }
 $('bSave').onclick=async()=>{ const c=composite(); const url=c.toDataURL('image/png'); try{ const blob=await (await fetch(url)).blob(); const file=new File([blob],'my-drawing.png',{type:'image/png'}); if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:'رسمتي'}); return; } }catch(e){} const a=document.createElement('a'); a.href=url; a.download='my-drawing.png'; a.click(); yay('اتحفظت! 🎉'); };
 function yay(t){ const d=document.createElement('div'); d.className='ok'; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),1500); }
 // bucket fill: spread from the tap inside the outlines, then grow 3px under the lines so no white edges show
-function fill(x,y){ x|=0; y|=0; if(x<0||y<0||x>=N||y>=N) return; if(wall[y*N+x]){ // tapped a line: look for the nearest open pixel
-  let found=false; for(let r=1;r<10&&!found;r++) for(const [dx,dy] of [[r,0],[-r,0],[0,r],[0,-r]]){ const xx=x+dx, yy=y+dy; if(xx>=0&&yy>=0&&xx<N&&yy<N&&!wall[yy*N+xx]){ x=xx; y=yy; found=true; break; } } if(!found) return; }
+function fill(x,y){ x|=0; y|=0; if(x<0||y<0||x>=N||y>=N) return; if(blk[y*N+x]){ // tapped a line: look for the nearest open pixel
+  let found=false; for(let r=1;r<10&&!found;r++) for(const [dx,dy] of [[r,0],[-r,0],[0,r],[0,-r]]){ const xx=x+dx, yy=y+dy; if(xx>=0&&yy>=0&&xx<N&&yy<N&&!blk[yy*N+xx]){ x=xx; y=yy; found=true; break; } } if(!found) return; }
  pushUndo(); const img=pg.getImageData(0,0,N,N), d=img.data, i0=(y*N+x)*4, sr=d[i0], sgc=d[i0+1], sb=d[i0+2]; const [r,gg,b]=hex2rgb(pickColor());
  if(Math.abs(sr-r)+Math.abs(sgc-gg)+Math.abs(sb-b)<6){ UNDO.pop(); return; }
- const same=i=>{ const k=i*4; return !wall[i]&&Math.abs(d[k]-sr)+Math.abs(d[k+1]-sgc)+Math.abs(d[k+2]-sb)<60; };
+ const same=i=>{ const k=i*4; return !blk[i]&&Math.abs(d[k]-sr)+Math.abs(d[k+1]-sgc)+Math.abs(d[k+2]-sb)<60; };
  const mark=new Uint8Array(N*N), st=[y*N+x]; mark[y*N+x]=1; const reg=[];
  while(st.length){ const i=st.pop(); reg.push(i); const px=i%N; if(px>0&&!mark[i-1]&&same(i-1)){ mark[i-1]=1; st.push(i-1); } if(px<N-1&&!mark[i+1]&&same(i+1)){ mark[i+1]=1; st.push(i+1); } if(i>=N&&!mark[i-N]&&same(i-N)){ mark[i-N]=1; st.push(i-N); } if(i<N*N-N&&!mark[i+N]&&same(i+N)){ mark[i+N]=1; st.push(i+N); } }
- let edge=reg; for(let it=0;it<3;it++){ const next=[]; for(const i of edge){ const px=i%N; for(const j of [px>0?i-1:-1,px<N-1?i+1:-1,i-N,i+N]){ if(j<0||j>=N*N||mark[j]||!wall[j]) continue; mark[j]=1; next.push(j); } } reg.push(...next); edge=next; }
+ let edge=reg; for(let it=0;it<3;it++){ const next=[]; for(const i of edge){ const px=i%N; for(const j of [px>0?i-1:-1,px<N-1?i+1:-1,i-N,i+N]){ if(j<0||j>=N*N||mark[j]||!blk[j]) continue; mark[j]=1; next.push(j); } } reg.push(...next); edge=next; }
  for(const i of reg){ const k=i*4; d[k]=r; d[k+1]=gg; d[k+2]=b; d[k+3]=255; } pg.putImageData(img,0,0); save(); pop(520+Math.random()*200,0.09); }
 // brush and eraser, drawn under the outlines
 let drawing=null;
@@ -188,7 +244,7 @@ addEventListener('pointerdown',()=>initAudio(),{once:true,capture:true});
 function pop(f,v){ if(!AU.ctx) return; const C=AU.ctx,o=C.createOscillator(),g=C.createGain(),t=C.currentTime; o.type='sine'; o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(f*1.6,t+0.08); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(v,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+0.18); o.connect(g); g.connect(AU.fx); o.start(t); o.stop(t+0.2); }
 function musBtn(){ $('bMus').textContent=AU.on?'🎵 الموسيقى شغالة':'🔇 الموسيقى مقفولة'; }
 $('bMus').onclick=()=>{ initAudio(); AU.on=!AU.on; try{ localStorage.setItem('col-mus',AU.on?'1':'0'); }catch(e){} if(AU.bgm){ if(AU.on) AU.bgm.start(); else AU.bgm.stop(); } musBtn(); };
-musBtn(); setColor('#ff5e5e'); setTool('fill'); renderGallery();
+musBtn(); setColor('#ff5e5e'); setTool('fill'); renderGallery(); photoUI();
 </script>
 </body>
 </html>
