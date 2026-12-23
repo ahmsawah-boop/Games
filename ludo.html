@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<script>/* the games moved: old site -> new site (the old app stays put until it updates) */(function(){var h=location.hostname;if(h!=='adomja1212.github.io')return;var q=location.search;try{if(/[?&]app=/.test(q))sessionStorage.setItem('inapp','1');}catch(e){}var app=window.Capacitor||/\bwv\b/.test(navigator.userAgent);try{app=app||sessionStorage.getItem('inapp');}catch(e){}if(app)return;location.replace('https://ahmsawah-boop.github.io/games/'+location.pathname.replace(/^\/Acc\/?/i,'')+q+location.hash);})();</script>
+<script>/* the games moved: old site -> new site (the old app stays put until it updates) */(function(){var h=location.hostname;if(h!=='adomja1212.github.io')return;var q=location.search;try{if(/[?&]app=/.test(q))sessionStorage.setItem('inapp','1');}catch(e){}var app=window.Capacitor||/\bwv\b/.test(navigator.userAgent);try{app=app||sessionStorage.getItem('inapp');}catch(e){}if(app)return;location.replace('https://ahmsawah-boop.github.io/Games/'+location.pathname.replace(/^\/Acc\/?/i,'')+q+location.hash);})();</script>
 <meta charset="utf-8">
 <script>
 // never show an old copy kept by the phone: if this page came from the cache, load it fresh once
@@ -375,7 +375,7 @@ $('fillCpu').onchange=()=>renderRoom();
 $('startG').onclick=()=>{ const ps=roomPeers().slice(0,4); const seats=[0,1,2,3].map(s=>ps[s]?{peer:ps[s].peer,name:String(ps[s].presence.n).slice(0,14)}:($('fillCpu').checked?{bot:1,name:['كوكي','زيزو','بندق','حمادة'][s]}:null));
  if(seats.filter(Boolean).length<2) return; startLocal(seats); pushPresence(); announce(); };
 $('leaveR').onclick=()=>leave();
-$('invite').onclick=async()=>{ const base=(location.protocol==='https:'&&location.hostname!=='localhost')?location.origin+location.pathname:'https://ahmsawah-boop.github.io/games/ludo.html'; const url=base+'?room='+NET.code; try{ await navigator.clipboard.writeText(url); $('invMsg').textContent='اتنسخ! ابعته لصحابك: '+url; }catch(e){ $('invMsg').textContent=url; } };
+$('invite').onclick=async()=>{ const base=(location.protocol==='https:'&&location.hostname!=='localhost')?location.origin+location.pathname:'https://ahmsawah-boop.github.io/Games/ludo.html'; const url=base+'?room='+NET.code; try{ await navigator.clipboard.writeText(url); $('invMsg').textContent='اتنسخ! ابعته لصحابك: '+url; }catch(e){ $('invMsg').textContent=url; } };
 function netTick(){ NET.lobT-=0.016; if(NET.lobT<=0){ NET.lobT=1.5; announce(); renderLobby(); renderRoom(); }
  const R=NET.room; if(!R) return; NET.sendT-=0.016; if(NET.sendT<=0){ NET.sendT=NET.host?0.12:0.4; pushPresence(); }
  for(const p of roomPeers()){ if(p.sameTab) continue; const P=p.presence;
