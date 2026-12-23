@@ -23,13 +23,13 @@
 - تكتب اسمك وبيظهر في الترتيب والنتايج ولصحابك أونلاين
 
 ## رابط عام للعب أونلاين
-العبة شغالة على GitHub Pages: `https://adomja1212.github.io/Acc/` (الصفحة الأساسية)
+العبة شغالة على GitHub Pages: `https://ahmsawah-boop.github.io/games/` (الصفحة الأساسية)
 
 اللعب أونلاين برا claude.ai بيتم مباشرة بين الأجهزة (WebRTC) عن طريق سيرفرات Nostr العامة، من غير حساب ولا سيرفر خاص. صاحب السباق يدوس «انسخ رابط الدعوة» ويبعته، أو صحابه يلاقوا السباق في «سباقات مفتوحة».
 
 ## تطبيق أندرويد (APK)
 آخر نسخة دايمًا على الرابط ده:
-`https://github.com/adomja1212/Acc/releases/latest/download/tuktuk-rally.apk`
+`https://github.com/ahmsawah-boop/games/releases/latest/download/tuktuk-rally.apk`
 
 - بيتبني تلقائي على GitHub Actions مع كل تعديل في اللعبة (`.github/workflows/android.yml`).
 - اللعبة والخطوط وthree.js متجمّعين جوه التطبيق (`tools/build-www.mjs`)، فاللعب لوحدك شغال من غير نت.

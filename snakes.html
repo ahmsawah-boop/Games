@@ -257,7 +257,7 @@ function renderRoom(){ if($('roomOv').hidden) return; const ps=roomPeers().slice
  if(NET.host&&NET.autoGo&&!G&&ps.length>=2){ NET.autoGo=false; $('startG').onclick(); } }
 $('startG').onclick=()=>{ const ps=roomPeers().slice(0,2); if(ps.length<2) return; startLocal(ps.map(p=>({peer:p.peer,name:String(p.presence.n).slice(0,14)}))); pushPresence(); announce(); };
 $('leaveR').onclick=()=>leave();
-$('invite').onclick=async()=>{ const base=(location.protocol==='https:'&&location.hostname!=='localhost')?location.origin+location.pathname:'https://adomja1212.github.io/Acc/snakes.html'; const url=base+'?room='+NET.code; try{ await navigator.clipboard.writeText(url); $('invMsg').textContent='اتنسخ! ابعته لصاحبك: '+url; }catch(e){ $('invMsg').textContent=url; } };
+$('invite').onclick=async()=>{ const base=(location.protocol==='https:'&&location.hostname!=='localhost')?location.origin+location.pathname:'https://ahmsawah-boop.github.io/games/snakes.html'; const url=base+'?room='+NET.code; try{ await navigator.clipboard.writeText(url); $('invMsg').textContent='اتنسخ! ابعته لصاحبك: '+url; }catch(e){ $('invMsg').textContent=url; } };
 function netTick(){ NET.lobT-=0.016; if(NET.lobT<=0){ NET.lobT=1.5; announce(); renderLobby(); renderRoom(); if(G&&MODE==='net'&&!busy) hud(); }
  const R=NET.room; if(!R) return; NET.sendT-=0.016; if(NET.sendT<=0){ NET.sendT=NET.host?0.2:0.4; pushPresence(); }
  for(const p of roomPeers()){ if(p.sameTab) continue; const P=p.presence;

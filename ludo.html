@@ -374,7 +374,7 @@ $('fillCpu').onchange=()=>renderRoom();
 $('startG').onclick=()=>{ const ps=roomPeers().slice(0,4); const seats=[0,1,2,3].map(s=>ps[s]?{peer:ps[s].peer,name:String(ps[s].presence.n).slice(0,14)}:($('fillCpu').checked?{bot:1,name:['كوكي','زيزو','بندق','حمادة'][s]}:null));
  if(seats.filter(Boolean).length<2) return; startLocal(seats); pushPresence(); announce(); };
 $('leaveR').onclick=()=>leave();
-$('invite').onclick=async()=>{ const base=(location.protocol==='https:'&&location.hostname!=='localhost')?location.origin+location.pathname:'https://adomja1212.github.io/Acc/ludo.html'; const url=base+'?room='+NET.code; try{ await navigator.clipboard.writeText(url); $('invMsg').textContent='اتنسخ! ابعته لصحابك: '+url; }catch(e){ $('invMsg').textContent=url; } };
+$('invite').onclick=async()=>{ const base=(location.protocol==='https:'&&location.hostname!=='localhost')?location.origin+location.pathname:'https://ahmsawah-boop.github.io/games/ludo.html'; const url=base+'?room='+NET.code; try{ await navigator.clipboard.writeText(url); $('invMsg').textContent='اتنسخ! ابعته لصحابك: '+url; }catch(e){ $('invMsg').textContent=url; } };
 function netTick(){ NET.lobT-=0.016; if(NET.lobT<=0){ NET.lobT=1.5; announce(); renderLobby(); renderRoom(); }
  const R=NET.room; if(!R) return; NET.sendT-=0.016; if(NET.sendT<=0){ NET.sendT=NET.host?0.12:0.4; pushPresence(); }
  for(const p of roomPeers()){ if(p.sameTab) continue; const P=p.presence;

@@ -1811,7 +1811,7 @@ function updBar(t,btn){ let b=$('updBar'); if(!b){ b=document.createElement('div
 async function selfUpdate(){ const U=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorUpdater; if(!U||!window.STANDALONE) return;
  try{ await U.notifyAppReady(); }catch(e){}
  if(!WAR_BUILD||!navigator.onLine) return;
- try{ const r=await fetch('https://api.github.com/repos/adomja1212/Acc/releases/latest',{cache:'no-store'}); if(!r.ok) return; const d=await r.json();
+ try{ const r=await fetch('https://api.github.com/repos/ahmsawah-boop/games/releases/latest',{cache:'no-store'}); if(!r.ok) return; const d=await r.json();
   const n=+((String(d.tag_name||'').match(/\d+/)||[0])[0]); const a=(d.assets||[]).find(x=>x.name==='street-war-web.zip'); if(!(n>WAR_BUILD)||!a) return;
          // the updater only accepts a download whose SHA-256 matches: GitHub publishes it with each release file
          const sum=String(a.digest||'').replace(/^sha256:/,'').toLowerCase(); if(!/^[0-9a-f]{64}$/.test(sum)) return;
@@ -1954,7 +1954,7 @@ $('qual').onclick=e=>{ const b=e.target.closest('button[data-q]'); if(b) applyQu
 $('train').onclick=()=>{ initAudio(); NT=5; BOTAIM=[1.9,1,0.5][CFG.lvl|0]; startMatch(buildRoster([{me:true,team:SQ[Math.floor(rnd()*5)],o:MYOUT}]),true); };
 $('startM').onclick=()=>startOnline();
 $('leaveR').onclick=()=>leaveRoom();
-$('invite').onclick=async()=>{ const base=(location.protocol==='https:'&&location.hostname!=='localhost')?location.origin+location.pathname:'https://adomja1212.github.io/Acc/war.html'; const url=base+'?match='+NET.code; try{ await navigator.clipboard.writeText(url); $('invMsg').textContent='اتنسخ! ابعته لصحابك: '+url; }catch(e){ $('invMsg').textContent='ابعت الرابط ده لصحابك: '+url; } };
+$('invite').onclick=async()=>{ const base=(location.protocol==='https:'&&location.hostname!=='localhost')?location.origin+location.pathname:'https://ahmsawah-boop.github.io/games/war.html'; const url=base+'?match='+NET.code; try{ await navigator.clipboard.writeText(url); $('invMsg').textContent='اتنسخ! ابعته لصحابك: '+url; }catch(e){ $('invMsg').textContent='ابعت الرابط ده لصحابك: '+url; } };
 $('again').onclick=()=>{ if(practice) $('train').onclick(); else if(NET.host){ backToRoom(); startOnline(); } };
 $('toRoom').onclick=()=>{ if(practice){ stopMusic(); clearFighters(); state='lobby'; showLobby(); } else { if(NET.host){ backToRoom(); } else backToRoom(); } };
 $('bSnd').onclick=()=>{ AU.on=!AU.on; $('bSnd').textContent=AU.on?'🔊':'🔇'; if(!AU.on) stopMusic(); if(AU.bgm){ if(AU.on&&SETS.music) AU.bgm.start(); else AU.bgm.stop(); } renderGameSet(); try{ localStorage.setItem('war-snd',AU.on?'1':'0'); }catch(e){} };

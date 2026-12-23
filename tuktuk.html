@@ -1570,7 +1570,7 @@ function setupUI(){
  $('netList').onclick=e=>{ const b=e.target.closest('button[data-code]'); if(b&&!b.disabled){ initAudio(); netJoin(b.dataset.code,false); } };
  $('netGo').onclick=()=>{ initAudio(); netHostStart(); };
  $('netLeave').onclick=()=>netLeave();
- $('netInvite').onclick=async()=>{ const base=(location.protocol==='https:'&&location.hostname!=='localhost')?location.origin+location.pathname:'https://adomja1212.github.io/Acc/tuktuk.html'; const url=base+'?race='+NET.code; try{ await navigator.clipboard.writeText(url); $('netInvMsg').textContent='اتنسخ! ابعته لصحابك: '+url; }catch(e){ $('netInvMsg').textContent='ابعت الرابط ده لصحابك: '+url; } };
+ $('netInvite').onclick=async()=>{ const base=(location.protocol==='https:'&&location.hostname!=='localhost')?location.origin+location.pathname:'https://ahmsawah-boop.github.io/games/tuktuk.html'; const url=base+'?race='+NET.code; try{ await navigator.clipboard.writeText(url); $('netInvMsg').textContent='اتنسخ! ابعته لصحابك: '+url; }catch(e){ $('netInvMsg').textContent='ابعت الرابط ده لصحابك: '+url; } };
  $('bSnd').onclick=toggleSound; $('bSnd').textContent=AU.on?'🔊':'🔇'; $('bCam').onclick=()=>camMode=(camMode+1)%3; $('bPause').onclick=togglePause;
 }
 
@@ -1608,7 +1608,7 @@ function onBack(){ if(!$('confirm').hidden){ closeConfirm(); return; } if(!$('ne
 
 // ================= app updates =================
 const APP_BUILD=0; // the APK build number, filled in by the GitHub build
-const REPO='adomja1212/Acc';
+const REPO='ahmsawah-boop/games';
 async function checkUpdate(){ if(!APP_BUILD) return;
  try{ const r=await fetch('https://api.github.com/repos/'+REPO+'/releases/latest',{headers:{Accept:'application/vnd.github+json'}}); if(!r.ok) return;
   const j=await r.json(); const m=/^apk-(\d+)$/.exec(j.tag_name||''); if(!m) return; const n=+m[1]; if(n<=APP_BUILD) return;
