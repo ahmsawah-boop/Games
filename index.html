@@ -58,7 +58,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-user-select:none;user-s
 .hello .ed{font-size:12px;font-weight:800;color:var(--sf);flex:none}
 
 /* ---- games: always fit the space that is left ---- */
-.apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:10px;padding:0 var(--sr) 0 var(--sl);min-height:0}
+.apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:10px;padding:0 var(--sr) 0 var(--sl);min-height:0}
 .app{--ac:#ffb703;position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:0;padding:10px 6px 9px;border-radius:20px;text-decoration:none;color:var(--ink);overflow:hidden;
  background:linear-gradient(165deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:1px solid var(--line);box-shadow:0 8px 20px rgba(0,0,0,.25);transition:transform .12s,border-color .12s}
 .app::before{content:'';position:absolute;left:50%;top:38%;width:110%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(closest-side,var(--ac),transparent);opacity:.28;pointer-events:none}
@@ -70,7 +70,8 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-user-select:none;user-s
 .nm{position:relative;font-size:clamp(11px,3.25vw,15px);font-weight:800;line-height:1.2;text-align:center;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tg{position:relative;font-size:clamp(10px,2.7vw,12px);color:var(--mut);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 /* the big card */
-.app.feat{grid-column:span 2;flex-direction:row;align-items:stretch;gap:10px;padding:10px 12px}
+.app.feat{grid-column:span 3;flex-direction:row;align-items:stretch;gap:10px;padding:10px 12px}
+.app.share{grid-column:span 2}
 .feat::before{left:28%;top:50%;width:80%}
 .feat .art{flex:0 0 42%}
 .feat .info{overflow:hidden}
@@ -91,7 +92,8 @@ footer b{color:var(--sf);font-weight:800}
 /* sideways phones and big screens: two rows of five */
 @media (orientation:landscape) and (max-height:560px),(min-width:820px){
  .apps{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
- .app.feat{grid-column:span 3}
+ .app.feat{grid-column:span 2}
+ .app.share{grid-column:span 1}
 }
 @media (orientation:landscape) and (max-height:560px){
  .hello{display:none}
@@ -153,10 +155,11 @@ footer b{color:var(--sf);font-weight:800}
 <main class="apps" aria-label="الألعاب">
  <a class="app feat" href="tuktuk.html" id="gTuk" style="--ac:#ff8a3d"><span class="art"><img src="assets/icons/tuktuk.png" alt=""></span><span class="info"><span class="badge">الأشهر 🔥</span><b class="nm">سباق التوكتوك</b><span class="tg">سباق 3D في شوارع مصر · أونلاين</span><span class="play">▶ العب</span></span></a>
  <a class="app" href="ludo.html" id="gLudo" style="--ac:#3d8bff"><span class="art"><img src="assets/icons/ludo.png" alt=""></span><b class="nm">لودو</b><span class="tg">٤ لاعبين · صوت</span></a>
- <a class="app" href="billiards.html" id="gBil" style="--ac:#2ecc71"><span class="badge">جديد</span><span class="art"><img src="assets/icons/billiards.png" alt=""></span><b class="nm">بلياردو</b><span class="tg">3D · صوت</span></a>
+ <a class="app" href="billiards.html" id="gBil" style="--ac:#2ecc71"><span class="art"><img src="assets/icons/billiards.png" alt=""></span><b class="nm">بلياردو</b><span class="tg">3D · صوت</span></a>
  <a class="app" href="snakes.html" id="gSnk" style="--ac:#f4d03f"><span class="art"><img src="assets/icons/snakes.png" alt=""></span><b class="nm">السلم والتعبان</b><span class="tg">اتنين · صوت</span></a>
  <a class="app" href="quiz.html" id="gQuiz" style="--ac:#b06bff"><span class="art"><img src="assets/icons/quiz.png" alt=""></span><b class="nm">جاوب واكسب</b><span class="tg">أسئلة وجوايز</span></a>
  <a class="app" href="gems.html" id="gGems" style="--ac:#ff5fa2"><span class="art"><img src="assets/icons/gems.png" alt=""></span><b class="nm">كنوز السواح</b><span class="tg">مراحل وسكور</span></a>
+ <a class="app" href="cover.html" id="gCov" style="--ac:#e0912b"><span class="badge">جديد</span><span class="art"><img src="assets/icons/cover.png" alt=""></span><b class="nm">حرب السواتر</b><span class="tg">٤ ضد ٤ · أونلاين</span></a>
  <a class="app" href="color.html" id="gColor" style="--ac:#22c3b5"><span class="art"><img src="assets/icons/color.png" alt=""></span><b class="nm">تلوين</b><span class="tg">للأطفال</span></a>
  <button class="app share" id="shareBtn" style="--ac:#ffb703"><span class="art"><span><svg viewBox="0 0 24 24" fill="none" stroke="#ffb703" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></span></span><b class="nm">ادعُ صحابك</b><span class="tg">ابعتلهم اللينك</span></button>
 </main>

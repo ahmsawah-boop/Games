@@ -267,7 +267,7 @@ export function myProfile() {
 export function saveProfile(n, c) {
   try { if (n != null) localStorage.setItem('tuk-name', String(n).trim().slice(0, 14)); if (c != null) localStorage.setItem('tuk-color', c); } catch (e) {}
 }
-export const GAME_NAMES = { hub: 'في القايمة', tuk: 'في سباق التوكتوك', war: 'في SWE War', ludo: 'في لودو', color: 'بيلوّن', bil: 'في البلياردو', gems: 'في كنوز السواح', quiz: 'في جاوب واكسب', snk: 'في السلم والتعبان' };
+export const GAME_NAMES = { hub: 'في القايمة', tuk: 'في سباق التوكتوك', war: 'في SWE War', ludo: 'في لودو', color: 'بيلوّن', bil: 'في البلياردو', gems: 'في كنوز السواح', quiz: 'في جاوب واكسب', snk: 'في السلم والتعبان', cov: 'في حرب السواتر' };
 // where an invitation to each game opens
 const INVITE_URL = { bil: 'billiards.html?room=', snk: 'snakes.html?room=', ludo: 'ludo.html?room=', tuk: 'tuktuk.html?race=' };
 const INVITE_NAME = { bil: 'بلياردو', snk: 'السلم والتعبان', ludo: 'لودو', tuk: 'سباق التوكتوك' };
